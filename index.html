@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Pháp Luật Đại Cương UTE — 734 Câu Trắc Nghiệm &amp; Đáp Án</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Glass Header -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button type="button" class="mob-menu-btn" id="btnMobMenu" title="Chọn bộ câu hỏi" aria-label="Mở menu bộ câu hỏi">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="brand" id="brandHome" role="button" tabindex="0">
+          <div class="brand-icon">⚖️</div>
+          <div class="brand-text">
+            <h1 class="brand-title">Pháp luật đại cương</h1>
+            <p class="brand-sub" id="headerSubtitle">Trọn bộ 734 câu hỏi trắc nghiệm &amp; đáp án (4 Đề thi + 450 câu + Web UTE)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Pills (Desktop) -->
+      <nav class="desk-nav" aria-label="Chế độ ôn tập">
+        <button type="button" class="nav-pill active" id="tab-btn-practice" data-tab="practice">🎯 Ôn tập (734 câu)</button>
+        <button type="button" class="nav-pill" id="tab-btn-exam" data-tab="exam">⏱️ Thi thử</button>
+        <button type="button" class="nav-pill" id="tab-btn-lookup" data-tab="lookup">🔍 Tra cứu &amp; Đề cương</button>
+        <button type="button" class="nav-pill" id="tab-btn-review" data-tab="review">
+          <span>📌 Câu sai / Đánh dấu</span>
+          <span class="nav-badge badge-rose" id="badge-review-count">0</span>
+        </button>
+        <button type="button" class="nav-pill" id="tab-btn-audit" data-tab="audit">
+          <span>⚠️ Sai lệch</span>
+          <span class="nav-badge badge-amber" id="badge-audit-count">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions: Answer Key Mode + Theme -->
+      <div class="header-actions">
+        <div class="key-switch" title="Chọn bộ đáp án dùng để chấm điểm và hiển thị">
+          <button type="button" class="key-btn active" id="btnKeyVerified" data-mode="verified">✓ Luật &amp; GT</button>
+          <button type="button" class="key-btn" id="btnKeyOriginal" data-mode="original">📄 File gốc</button>
+        </div>
+        <button type="button" class="theme-btn" id="btnThemeToggle" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Mode Switcher -->
+    <div class="mob-nav custom-scrollbar">
+      <button type="button" class="mob-pill active" id="mob-tab-btn-practice" data-tab="practice">🎯 Ôn tập</button>
+      <button type="button" class="mob-pill" id="mob-tab-btn-exam" data-tab="exam">⏱️ Thi thử</button>
+      <button type="button" class="mob-pill" id="mob-tab-btn-lookup" data-tab="lookup">🔍 Tra cứu</button>
+      <button type="button" class="mob-pill" id="mob-tab-btn-review" data-tab="review">
+        <span>📌 Câu sai/Lưu</span>
+        <span class="nav-badge badge-rose" id="mob-badge-review-count">0</span>
+      </button>
+      <button type="button" class="mob-pill" id="mob-tab-btn-audit" data-tab="audit">
+        <span>⚠️ Sai lệch</span>
+        <span class="nav-badge badge-amber" id="mob-badge-audit-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Left Drawer -->
+  <div class="drawer-backdrop hidden" id="mobileSidebarBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileSubjectDrawer" aria-label="Bộ câu hỏi">
+    <div class="drawer-head">
+      <div class="drawer-title">📂 Bộ câu hỏi ôn tập</div>
+      <button type="button" class="drawer-close" id="btnCloseDrawer" aria-label="Đóng">✕</button>
+    </div>
+    <div class="drawer-body custom-scrollbar">
+      <div class="source-list" id="mobileSourceList"></div>
+      <div class="type-filter-box" id="mobileTypeBox"></div>
+      <div class="sidebar-stats" id="mobileSidebarStats"></div>
+    </div>
+  </aside>
+
+  <!-- Main Outer 2-Column Layout -->
+  <div class="outer-wrap">
+    <!-- Left Sticky Sidebar: Source Banks -->
+    <aside class="left-sidebar">
+      <div class="sidebar-head">
+        <h2 class="sidebar-title">🎓 Bộ câu hỏi ôn tập</h2>
+        <p class="sidebar-desc">Chọn nguồn đề để chuyển phạm vi ôn</p>
+      </div>
+
+      <div class="source-list" id="desktopSourceList"></div>
+
+      <div class="type-filter-box" id="desktopTypeBox"></div>
+
+      <div class="sidebar-stats" id="desktopSidebarStats"></div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- ==================== TAB 1: PRACTICE MODE ==================== -->
+      <section id="view-practice" class="view-section">
+        <!-- Scope Selector Card -->
+        <div class="card scope-card">
+          <div class="scope-head">
+            <div>
+              <h2 class="scope-title" id="practiceScopeHeading">📚 Chọn phạm vi ôn tập</h2>
+              <p class="scope-desc" id="practiceScopeDesc">Tổng hợp 4 đề thi chính thức, bộ 450 câu Studocu và 197 câu chuyên sâu Web UTE (GT 2023)</p>
+            </div>
+            <div class="scope-controls">
+              <div class="seg-toggle">
+                <button type="button" class="seg-opt active" id="btnModeSingle" data-mode="single">Từng câu</button>
+                <button type="button" class="seg-opt" id="btnModeList" data-mode="list">Danh sách</button>
+              </div>
+              <button type="button" class="ctrl-btn" id="btnShufflePractice">🔀 Trộn câu: Tắt</button>
+              <button type="button" class="ctrl-btn" id="btnShuffleOpts">🎲 Trộn đáp án: Tắt</button>
+              <button type="button" class="ctrl-btn ctrl-danger" id="btnResetChapter">🔄 Làm lại phần này</button>
+            </div>
+          </div>
+
+          <!-- Custom Subset Banner (shown when reviewing audit/wrong subset in practice mode) -->
+          <div class="subset-banner hidden" id="subsetBanner">
+            <span id="subsetBannerText"></span>
+            <button type="button" class="btn-chip-primary" id="btnExitSubset">← Quay lại chọn chương</button>
+          </div>
+
+          <!-- Chapter Grid (4 cols desktop) -->
+          <div class="chapter-grid" id="chapterGrid"></div>
+
+          <!-- Subtopic Chip Bar (shown when a specific chapter is chosen) -->
+          <div class="subtopic-bar hidden" id="subtopicBar"></div>
+        </div>
+
+        <!-- Practice Workspace: Center Question + Right Palette -->
+        <div class="workspace-row">
+          <div class="workspace-center">
+            <div class="card q-single-card" id="practiceSingleContainer"></div>
+            <div class="q-list-wrap hidden" id="practiceListContainer"></div>
+          </div>
+
+          <aside class="card right-palette">
+            <div class="pal-head">
+              <h3>Bảng câu hỏi</h3>
+              <span class="pal-summary" id="paletteSummary">0/0 đã làm</span>
+            </div>
+
+            <div class="pal-stats">
+              <div class="pal-stat stat-green">
+                <div class="pal-stat-val" id="statCorrect">0</div>
+                <div class="pal-stat-lbl">Đúng</div>
+              </div>
+              <div class="pal-stat stat-rose">
+                <div class="pal-stat-val" id="statWrong">0</div>
+                <div class="pal-stat-lbl">Sai</div>
+              </div>
+              <div class="pal-stat stat-amber">
+                <div class="pal-stat-val" id="statBookmarked">0</div>
+                <div class="pal-stat-lbl">Đánh dấu</div>
+              </div>
+            </div>
+
+            <div class="jump-row">
+              <input type="number" class="jump-input" id="jumpInput" min="1" placeholder="Nhập số câu..." />
+              <button type="button" class="jump-btn" id="btnJumpGo">Đến</button>
+            </div>
+
+            <div class="pal-grid-shell">
+              <div class="pal-grid custom-scrollbar" id="questionPalette"></div>
+            </div>
+
+            <div class="pal-hints">
+              💡 <strong>Phím tắt:</strong>
+              <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> (hoặc <kbd>1-4</kbd>) chọn ·
+              <kbd>←</kbd> <kbd>→</kbd> chuyển câu ·
+              <kbd>F</kbd> đánh dấu.
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: EXAM SIMULATION MODE ==================== -->
+      <section id="view-exam" class="view-section hidden">
+        <div id="examSetupView" class="exam-setup-stack">
+          <!-- Official 4 Exams Quick Cards -->
+          <div class="card">
+            <div class="section-head-mb">
+              <h2 class="scope-title">📝 Đề thi chính thức (HK1 2024–2025)</h2>
+              <p class="scope-desc">Giữ nguyên 40 câu &amp; thứ tự gốc của từng mã đề. Thời gian chuẩn: 60 phút, thang điểm 10.</p>
+            </div>
+            <div class="official-exams-grid" id="officialExamsGrid"></div>
+          </div>
+
+          <!-- Custom Random Exam Setup Card -->
+          <div class="card exam-setup-card" id="examSetupCard">
+            <div class="setup-hero">
+              <div class="setup-icon">⏱️</div>
+              <div>
+                <h2 class="setup-title" id="examSetupTitle">Tạo Đề Thi Thử Ngẫu Nhiên</h2>
+                <p class="scope-desc">Bốc ngẫu nhiên từ bộ câu hỏi hiện tại, bấm giờ và chấm điểm chuẩn thang 10</p>
+              </div>
+            </div>
+
+            <div class="setup-fields-2">
+              <div class="field-group">
+                <label class="field-label" for="examCountSelect">Số lượng câu hỏi</label>
+                <select id="examCountSelect" class="form-select">
+                  <option value="20">20 câu (Kiểm tra nhanh)</option>
+                  <option value="40" selected>40 câu (Đề thi chuẩn)</option>
+                  <option value="50">50 câu (Đề thi học kỳ)</option>
+                  <option value="60">60 câu (Đề tổng hợp)</option>
+                  <option value="100">100 câu (Luyện chuyên sâu)</option>
+                  <option value="all">Tất cả câu phù hợp</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="examTimeSelect">Thời gian làm bài</label>
+                <select id="examTimeSelect" class="form-select">
+                  <option value="15">15 phút</option>
+                  <option value="30">30 phút</option>
+                  <option value="45">45 phút</option>
+                  <option value="60" selected>60 phút</option>
+                  <option value="90">90 phút</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setup-toggles">
+              <label class="toggle-item"><input type="checkbox" id="examShuffleQ" checked /> <span>Trộn ngẫu nhiên thứ tự câu hỏi</span></label>
+              <label class="toggle-item"><input type="checkbox" id="examShuffleOpts" checked /> <span>Trộn đáp án A/B/C/D thông minh (tự động giữ nguyên các câu tham chiếu chéo)</span></label>
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label class="field-label">Chọn các chương đưa vào đề thi</label>
+                <button type="button" class="link-btn" id="btnToggleAllExamChapters">Chọn / Bỏ chọn tất cả</button>
+              </div>
+              <div class="exam-chap-grid custom-scrollbar" id="examChapterCheckboxes"></div>
+            </div>
+
+            <button type="button" class="btn-gradient-lg" id="btnStartRandomExam">🚀 Bắt Đầu Làm Bài Thi</button>
+          </div>
+        </div>
+
+        <!-- Active Exam Workspace -->
+        <div id="examActiveWorkspace" class="workspace-row hidden">
+          <div class="workspace-center">
+            <div class="card exam-result-banner hidden" id="examResultBanner"></div>
+            <div class="q-list-wrap" id="examQuestionsList"></div>
+          </div>
+
+          <aside class="card right-palette">
+            <div class="timer-card">
+              <div class="timer-label" id="examActiveTitle">Thời gian còn lại</div>
+              <div class="timer-display" id="examTimerDisplay">60:00</div>
+            </div>
+
+            <div class="exam-meta-line">
+              <span>Đã chọn đáp án:</span>
+              <strong id="examAnsweredCount">0 / 40</strong>
+            </div>
+
+            <div class="pal-grid-shell">
+              <div class="pal-grid custom-scrollbar" id="examPalette"></div>
+            </div>
+
+            <div class="exam-side-actions">
+              <button type="button" class="btn-emerald-full" id="btnSubmitExam">✅ Nộp Bài &amp; Chấm Điểm</button>
+              <button type="button" class="btn-outline-full" id="btnCancelExam">Đổi đề thi khác</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: LOOKUP & STUDY GUIDE ==================== -->
+      <section id="view-lookup" class="view-section hidden">
+        <div class="card lookup-head-card">
+          <div class="scope-head">
+            <div>
+              <h2 class="scope-title" id="lookupHeading">🔍 Tra cứu nhanh &amp; Đề cương</h2>
+              <p class="scope-desc">Gõ từ khóa bất kỳ (có dấu hoặc không dấu) để tìm câu hỏi, điều luật và giải thích tức thời</p>
+            </div>
+            <button type="button" class="btn-emerald-soft" id="btnLookupToggleAns">👁️ Đang hiện đáp án đúng</button>
+          </div>
+
+          <div class="lookup-controls">
+            <div class="search-wrap">
+              <svg class="search-ico" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="text" id="lookupSearchInput" class="search-input" placeholder="Nhập từ khóa cần tìm (vd: thua ke, Dieu 644, tham nhung)..." />
+              <button type="button" class="clear-btn hidden" id="btnClearSearch" aria-label="Xóa tìm kiếm">✕</button>
+            </div>
+            <select id="lookupChapterFilter" class="form-select"></select>
+          </div>
+
+          <div class="lookup-meta" id="lookupResultCount">Đang hiển thị câu hỏi</div>
+        </div>
+
+        <div class="q-list-wrap" id="lookupListContainer"></div>
+      </section>
+
+      <!-- ==================== TAB 4: REVIEW WRONG & BOOKMARKED ==================== -->
+      <section id="view-review" class="view-section hidden">
+        <div class="card review-head-card">
+          <div>
+            <h2 class="scope-title">📌 Ôn Tập Câu Làm Sai &amp; Câu Đã Đánh Dấu</h2>
+            <p class="scope-desc">Tập trung làm lại những câu bạn hay nhầm lẫn hoặc đã gắn sao ⭐</p>
+          </div>
+          <div class="scope-controls">
+            <button type="button" class="filter-pill active" id="btnRevAll" data-filter="all">Tất cả</button>
+            <button type="button" class="filter-pill" id="btnRevWrong" data-filter="wrong">❌ Câu làm sai</button>
+            <button type="button" class="filter-pill" id="btnRevBookmark" data-filter="bookmark">⭐ Đã đánh dấu</button>
+            <button type="button" class="btn-chip-primary" id="btnPracticeReviewSubset">🎯 Ôn trong trình làm bài</button>
+          </div>
+        </div>
+
+        <div class="q-list-wrap" id="reviewListContainer"></div>
+      </section>
+
+      <!-- ==================== TAB 5: AUDIT DISCREPANCIES ==================== -->
+      <section id="view-audit" class="view-section hidden">
+        <div class="card audit-head-card">
+          <div class="scope-head">
+            <div>
+              <h2 class="scope-title">⚠️ Đối chiếu sai lệch đáp án với Giáo trình &amp; Luật</h2>
+              <p class="scope-desc">Danh sách các câu có đáp án file gốc không khớp, trích dẫn luật cũ hoặc nhiều đáp án tương đương.</p>
+            </div>
+            <button type="button" class="btn-amber-solid" id="btnQuizFlagged">⚡ Ôn riêng các câu sai lệch</button>
+          </div>
+
+          <div class="audit-stats-grid" id="auditStatsGrid"></div>
+
+          <div class="audit-filters">
+            <select id="auditSourceFilter" class="form-select">
+              <option value="all">Tất cả nguồn</option>
+              <option value="exam">Đề thi chính thức (01-05)</option>
+              <option value="bank450">Bộ 450 câu</option>
+              <option value="web_ute">Web on-thi-UTE (197 câu mới)</option>
+            </select>
+            <select id="auditStatusFilter" class="form-select">
+              <option value="all">Tất cả phân loại lỗi</option>
+              <option value="MISMATCH">Sai đáp án (MISMATCH)</option>
+              <option value="OUTDATED_LAW">Luật cũ đã sửa đổi (OUTDATED)</option>
+              <option value="AMBIGUOUS">Tranh cãi / Nhiều đáp án đúng</option>
+            </select>
+            <select id="auditChapterFilter" class="form-select">
+              <option value="all">Tất cả chương</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="q-list-wrap" id="auditList"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div>🎓 Ôn Thi Pháp Luật Đại Cương UTE — 734 câu đã đối chiếu Giáo trình 2023 &amp; 6 văn bản luật</div>
+      <div>Tự động lưu tiến độ học tập offline • Hỗ trợ Điện thoại &amp; Máy tính</div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
