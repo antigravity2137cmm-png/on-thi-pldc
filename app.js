@@ -13,6 +13,7 @@
     { id: "exam", icon: "📝", name: "4 Đề thi chính thức", short: "Mã 01-05", match: (q) => !!q.isExam },
     { id: "bank450", icon: "📄", name: "Bộ 450 câu đề cương", short: "450 câu", match: (q) => !!q.is450 },
     { id: "web_ute", icon: "🌐", name: "Web UTE (GT 2023)", short: "197 câu mới", match: (q) => !!q.isWebUteNew },
+    { id: "gemini_lms", icon: "✨", name: "LMS từ Gemini", short: `${DATA.meta.geminiAdded || 0} câu mới`, match: (q) => !!q.isGeminiNew },
   ];
 
   const CHAP_SHORT = {
@@ -1120,6 +1121,7 @@
       if (src === "exam" && !q.isExam) return false;
       if (src === "bank450" && !q.is450) return false;
       if (src === "web_ute" && !q.isWebUteNew) return false;
+      if (src === "gemini_lms" && !q.isGeminiNew) return false;
       if (st !== "all" && q.auditStatus !== st) return false;
       if (ch !== "all" && q.chapter !== ch) return false;
       return true;
@@ -1361,6 +1363,10 @@
     loadState();
     applyTheme();
     initLookupFilters();
+    const footerEl = document.getElementById("footerSummary");
+    if (footerEl) {
+      footerEl.textContent = `🎓 Ôn Thi Pháp Luật Đại Cương UTE — ${DATA.questions.length} câu đã đối chiếu Giáo trình 2023 & 6 văn bản luật`;
+    }
     rebuildPracticeItems(false);
     bindEvents();
     refreshAll();
