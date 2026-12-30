@@ -1145,6 +1145,13 @@
     }
     el.innerHTML = items.map((q) => {
       const m = new Map(q.options.map((o) => [o.key, o.text]));
+      const changed = q.originalAnswer && q.originalAnswer !== q.verifiedAnswer;
+      const ansBlock = changed
+        ? `<div class="audit-compare">
+            <div class="ans-box ans-box-orig"><strong>Đáp án gốc trong file:</strong><br/>${esc(q.originalAnswer)}. ${esc(m.get(q.originalAnswer) || "")}</div>
+            <div class="ans-box ans-box-ver"><strong>Đáp án đúng theo Luật/Giáo trình:</strong><br/>${esc(q.verifiedAnswer)}. ${esc(m.get(q.verifiedAnswer) || "")}</div>
+          </div>`
+        : `<div class="ans-box ans-box-ver" style="margin-bottom:10px;"><strong>Đáp án giữ nguyên để khoanh:</strong> ${esc(q.verifiedAnswer)}. ${esc(m.get(q.verifiedAnswer) || "")}</div>`;
       return `
         <div class="card">
           <div class="q-card-top">
@@ -1155,10 +1162,7 @@
             </div>
           </div>
           <p class="q-stem" style="font-size:0.98rem;margin-bottom:8px;">${esc(q.stem)}</p>
-          <div class="audit-compare">
-            <div class="ans-box ans-box-orig"><strong>Đáp án gốc trong file:</strong><br/>${esc(q.originalAnswer)}. ${esc(m.get(q.originalAnswer) || "")}</div>
-            <div class="ans-box ans-box-ver"><strong>Đáp án đúng theo Luật/Giáo trình:</strong><br/>${esc(q.verifiedAnswer)}. ${esc(m.get(q.verifiedAnswer) || "")}</div>
-          </div>
+          ${ansBlock}
           <div class="explain-body" style="font-size:0.88rem;">${esc(q.explanation)}</div>
           <div class="explain-cite">📖 Căn cứ: ${esc(q.citation)}</div>
         </div>
