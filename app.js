@@ -12,7 +12,7 @@
     { id: "all", icon: "📚", name: "Tất cả bộ đề", short: "Tất cả", match: () => true },
     { id: "exam", icon: "📝", name: "4 Đề thi chính thức", short: "Mã 01-05", match: (q) => !!q.isExam },
     { id: "bank450", icon: "📄", name: "Bộ 450 câu đề cương", short: "450 câu", match: (q) => !!q.is450 },
-    { id: "web_ute", icon: "🌐", name: "Web UTE (GT 2023)", short: "197 câu mới", match: (q) => !!q.isWebUteNew },
+    { id: "web_ute", icon: "🌐", name: "Web UTE (GT 2023)", short: `${DATA.meta.webUteAdded || 0} câu mới`, match: (q) => !!q.isWebUteNew },
     { id: "gemini_lms", icon: "✨", name: "LMS từ Gemini", short: `${DATA.meta.geminiAdded || 0} câu mới`, match: (q) => !!q.isGeminiNew },
   ];
 
