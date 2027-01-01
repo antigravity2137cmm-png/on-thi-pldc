@@ -139,6 +139,43 @@
     return "";
   }
 
+  function buildWrongExplainHtml(q, chosenOrig, chosenDisp, correctOrig) {
+    if (!chosenOrig || chosenOrig === correctOrig) return "";
+    const reason = q.wrongExplanations && q.wrongExplanations[chosenOrig];
+    if (!reason) {
+      if (state.keyMode === "original" && chosenOrig === q.verifiedAnswer) {
+        return `
+          <div class="wrong-explain-box animate-fade-in">
+            <div class="wrong-explain-head">ℹ️ Lưu ý về phương án ${esc(chosenDisp || chosenOrig)}</div>
+            <div class="wrong-explain-body">Phương án bạn chọn thực tế đúng theo Luật &amp; Giáo trình — chỉ khác với đáp án in sai trong file gốc. Xem đối chiếu bên dưới.</div>
+          </div>
+        `;
+      }
+      return "";
+    }
+    return `
+      <div class="wrong-explain-box animate-fade-in">
+        <div class="wrong-explain-head">❌ Vì sao phương án ${esc(chosenDisp || chosenOrig)} chưa đúng?</div>
+        <div class="wrong-explain-body">${esc(reason)}</div>
+      </div>
+    `;
+  }
+
+  function buildOtherWrongsHtml(q, displayOptions, excludeOrigKeys) {
+    if (!q.wrongExplanations || !Array.isArray(displayOptions)) return "";
+    const excl = new Set((excludeOrigKeys || []).filter(Boolean));
+    const others = displayOptions.filter((o) => !excl.has(o.origKey) && q.wrongExplanations[o.origKey]);
+    if (!others.length) return "";
+    return `
+      <details class="other-wrongs-details">
+        <summary>🔍 Phân tích ${others.length} phương án sai còn lại</summary>
+        <ul class="other-wrongs-list">
+          ${others.map((o) => `<li><strong>${esc(o.key)}. ${esc(o.text)}</strong>: ${esc(q.wrongExplanations[o.origKey])}</li>`).join("")}
+        </ul>
+      </details>
+    `;
+  }
+
   function sourceTagsHtml(q) {
     const labels = q.sourceLabels || (q.examCode ? [`Mã đề ${q.examCode} · Câu ${q.examQNum}`] : []);
     return labels.slice(0, 2).map((l) => `<span class="q-chap-pill">${esc(l)}</span>`).join(" ");
@@ -521,7 +558,10 @@
       `;
     }).join("");
 
+    const wrongExplainHtml = isAnswered ? buildWrongExplainHtml(q, chosenOrig, chosenDisp, correctOrig) : "";
+    const otherWrongsHtml = isAnswered ? buildOtherWrongsHtml(q, item.displayOptions, [correctOrig, chosenOrig]) : "";
     const explainHtml = isAnswered ? `
+      ${wrongExplainHtml}
       <div class="explain-box ${q.auditStatus !== "MATCH" ? "is-warn" : ""} animate-fade-in">
         <div class="explain-head">
           ${isOk ? `✅ Chính xác! Đáp án đúng là ${correctDisp}.` : `💡 Đáp án đúng (${state.keyMode === "verified" ? "theo Luật & GT" : "theo File gốc"}): ${correctDisp}.`}
@@ -529,6 +569,7 @@
         </div>
         <div class="explain-body">${esc(q.explanation)}</div>
         <div class="explain-cite">📖 Căn cứ: ${esc(q.citation)}</div>
+        ${otherWrongsHtml}
       </div>
     ` : "";
 
@@ -895,13 +936,18 @@
               `;
             }).join("")}
           </div>
-          ${examState.submitted ? `
-            <div class="explain-box ${q.auditStatus !== "MATCH" ? "is-warn" : ""}">
-              <div class="explain-head">💡 Đáp án đúng: ${correctDisp}</div>
-              <div class="explain-body">${esc(q.explanation)}</div>
-              <div class="explain-cite">📖 Căn cứ: ${esc(q.citation)}</div>
-            </div>
-          ` : ""}
+          ${examState.submitted ? (() => {
+            const chosenDisp = it.selectedOrig ? mapOrigToDisp(it.displayOptions, it.selectedOrig) : null;
+            return `
+              ${buildWrongExplainHtml(q, it.selectedOrig, chosenDisp, correctOrig)}
+              <div class="explain-box ${q.auditStatus !== "MATCH" ? "is-warn" : ""}">
+                <div class="explain-head">💡 Đáp án đúng: ${correctDisp}</div>
+                <div class="explain-body">${esc(q.explanation)}</div>
+                <div class="explain-cite">📖 Căn cứ: ${esc(q.citation)}</div>
+                ${buildOtherWrongsHtml(q, it.displayOptions, [correctOrig, it.selectedOrig])}
+              </div>
+            `;
+          })() : ""}
         </div>
       `;
     }).join("");
@@ -1091,6 +1137,7 @@
               </div>`;
             }).join("")}
           </div>
+          ${chosen && !isAnswerCorrect(q, chosen) ? buildWrongExplainHtml(q, chosen, chosen, ansKey) : ""}
           <div class="explain-box ${q.auditStatus !== "MATCH" ? "is-warn" : ""}">
             <div class="explain-body">${esc(q.explanation)}</div>
             <div class="explain-cite">📖 ${esc(q.citation)}</div>
